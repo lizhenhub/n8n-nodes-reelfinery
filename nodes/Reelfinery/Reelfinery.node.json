@@ -1,0 +1,14 @@
+{
+  "node": "n8n-nodes-reelfinery.reelfinery",
+  "nodeVersion": "1.0",
+  "codexVersion": "1.0",
+  "categories": ["Marketing & Content"],
+  "resources": {
+    "credentialDocumentation": [
+      { "url": "https://reelfinery.com/docs/" }
+    ],
+    "primaryDocumentation": [
+      { "url": "https://reelfinery.com/docs/" }
+    ]
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "name": "n8n-nodes-reelfinery",
+  "version": "0.1.0",
+  "description": "Generate AI video, images, voiceovers, music and 3D from n8n with one Reelfinery account. Only successful generations are charged.",
+  "license": "MIT",
+  "homepage": "https://reelfinery.com",
+  "keywords": [
+    "n8n-community-node-package",
+    "reelfinery",
+    "ai",
+    "video",
+    "image",
+    "audio",
+    "media",
+    "generative"
+  ],
+  "author": {
+    "name": "Reelfinery",
+    "email": "support@reelfinery.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lizhenhub/n8n-nodes-reelfinery.git"
+  },
+  "main": "index.js",
+  "scripts": {
+    "build": "n8n-node build",
+    "build:watch": "tsc --watch",
+    "dev": "n8n-node dev",
+    "lint": "n8n-node lint",
+    "lint:fix": "n8n-node lint --fix",
+    "release": "n8n-node release",
+    "prepublishOnly": "n8n-node prerelease"
+  },
+  "files": [
+    "dist"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "strict": true,
+    "credentials": [
+      "dist/credentials/ReelfineryApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Reelfinery/Reelfinery.node.js"
+    ]
+  },
+  "devDependencies": {
+    "@n8n/node-cli": "1.4.3",
+    "eslint": "9.39.4",
+    "prettier": "3.8.3",
+    "release-it": "20.2.0",
+    "typescript": "5.9.3"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
