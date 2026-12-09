@@ -31,6 +31,37 @@ Every operation calls the public v1 REST API (`POST https://reelfinery.com/api/v
 
 Long video generations can take several minutes. Use **Estimate Cost** first to quote exact credits, and note that n8n workflows may need a longer timeout for flagship video tiers.
 
+## Example: generate a video
+
+**Resource:** Video · **Operation:** Generate
+
+| Field | Value |
+| --- | --- |
+| Prompt | `A golden retriever puppy chasing a red ball across a sunny lawn, handheld camera, warm light` |
+| Mode | Text to Video |
+| Tier | `Standard` (30cr/s, native audio) |
+| Additional Fields → Duration (Seconds) | `5` |
+| Additional Fields → Aspect Ratio | `16:9` |
+
+The node calls `POST /api/v1/call` with `{ "tool": "generate_video", "args": { "prompt": "...", "mode": "t2v", "tier": "standard", "duration": 5, "aspect": "16:9" } }` and returns one item per input:
+
+```json
+{
+  "tool": "generate_video",
+  "artifactUrl": "https://reelfinery.com/assets/<id>.mp4",
+  "jobId": "job_9f3c1d",
+  "status": "done",
+  "text": null,
+  "accountId": "acc_5f2c..."
+}
+```
+
+- `artifactUrl` — finished MP4 URL (null until the job completes; poll or wait on the node)
+- `jobId` — job ID for tracking
+- `status` — job status, e.g. `done` / `processing`
+
+If a generation fails, nothing is charged and `error` is returned on the item instead.
+
 ## Development
 
 ```bash
