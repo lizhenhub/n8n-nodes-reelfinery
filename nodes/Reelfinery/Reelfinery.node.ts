@@ -91,44 +91,92 @@ export class Reelfinery implements INodeType {
 				displayOptions: { show: { operation: ['generate_image'] } },
 			},
 			{
-				displayName: 'Model',
-				name: 'model',
-				type: 'options',
-				default: 'nano-banana-2.1',
-				description: 'Nano-banana-2.1 (default, 12cr) | seedream (7cr, cheapest) | recraft | flux3 | gpt-image | kling-image | kling-multiview | grok | nano-banana-pro',
-				options: [
-					{ name: 'FLUX 3 (15cr)', value: 'flux3' },
-					{ name: 'GPT Image 2.6 (16cr)', value: 'gpt-image' },
-					{ name: 'Grok (24cr)', value: 'grok' },
-					{ name: 'Kling Image V4 (20cr)', value: 'kling-image' },
-					{ name: 'Kling Multi-View (25cr)', value: 'kling-multiview' },
-					{ name: 'Nano Banana 2.1 (Default, 12cr)', value: 'nano-banana-2.1' },
-					{ name: 'Nano Banana Pro (42cr)', value: 'nano-banana-pro' },
-					{ name: 'Recraft (12cr)', value: 'recraft' },
-					{ name: 'Seedream 5.5 (Cheapest, 7cr)', value: 'seedream' },
-				],
+				displayName: 'Additional Fields',
+				name: 'additionalFields',
+				type: 'fixedCollection',
+				default: {},
+				typeOptions: { multipleValues: false },
+				description: 'Optional model and output settings',
 				displayOptions: { show: { operation: ['generate_image'] } },
-			},
-			{
-				displayName: 'Aspect Ratio',
-				name: 'aspect',
-				type: 'string',
-				default: '1:1',
-				placeholder: '1:1',
-				description: 'E.g. 1:1, 16:9, 9:16. Unsupported values auto-snap to the nearest supported one.',
-				displayOptions: { show: { operation: ['generate_image', 'product_photoshoot', 'edit_image'] } },
-			},
-			{
-				displayName: 'Resolution',
-				name: 'resolution',
-				type: 'options',
-				default: '1k',
 				options: [
-					{ name: '1k', value: '1k' },
-					{ name: '2k', value: '2k' },
-					{ name: '4k', value: '4k' },
+					{
+						name: 'settings',
+						displayName: 'Settings',
+						values: [
+							{
+								displayName: 'Model',
+								name: 'model',
+								type: 'options',
+								default: 'nano-banana-2.1',
+								description: 'Nano Banana 2.1 is the default. Seedream 5.5 is the cheapest. Prices per image: nano-banana-2.1 12cr · seedream 7cr · recraft 12cr · flux3 15cr · gpt-image 16cr · kling-image 20cr · kling-multiview 25cr · grok 24cr · nano-banana-pro 42cr ($0.01 = 1 credit).',
+								options: [
+									{ name: 'FLUX 3', value: 'flux3' },
+									{ name: 'GPT Image 2.6', value: 'gpt-image' },
+									{ name: 'Grok', value: 'grok' },
+									{ name: 'Kling Image V4', value: 'kling-image' },
+									{ name: 'Kling Multi-View', value: 'kling-multiview' },
+									{ name: 'Nano Banana 2.1', value: 'nano-banana-2.1' },
+									{ name: 'Nano Banana Pro', value: 'nano-banana-pro' },
+									{ name: 'Recraft', value: 'recraft' },
+									{ name: 'Seedream 5.5', value: 'seedream' },
+								],
+							},
+							{
+								displayName: 'Aspect Ratio',
+								name: 'aspect',
+								type: 'string',
+								default: '1:1',
+								placeholder: '1:1',
+								description: 'E.g. 1:1, 16:9, 9:16. Unsupported values auto-snap to the nearest supported one.',
+							},
+							{
+								displayName: 'Resolution',
+								name: 'resolution',
+								type: 'options',
+								default: '1k',
+								description: 'Supported values vary by model (e.g. kling-image up to 8k, seedream up to 3k). Unsupported values auto-snap to the nearest supported one.',
+								options: [
+									{ name: '1k', value: '1k' },
+									{ name: '2k', value: '2k' },
+									{ name: '4k', value: '4k' },
+								],
+							},
+						],
+					},
 				],
-				displayOptions: { show: { operation: ['generate_image', 'product_photoshoot', 'edit_image'] } },
+			},
+			{
+				displayName: 'Additional Fields',
+				name: 'additionalFields',
+				type: 'fixedCollection',
+				default: {},
+				typeOptions: { multipleValues: false },
+				description: 'Optional output settings',
+				displayOptions: { show: { operation: ['edit_image', 'product_photoshoot'] } },
+				options: [
+					{
+						name: 'settings',
+						displayName: 'Settings',
+						values: [
+							{
+								displayName: 'Aspect Ratio',
+								name: 'aspect',
+								type: 'string',
+								default: '',
+								placeholder: 'e.g. 1:1, 16:9',
+								description: 'Output ratio (per engine support). Leave empty to follow the source image.',
+							},
+							{
+								displayName: 'Resolution',
+								name: 'resolution',
+								type: 'string',
+								default: '',
+								placeholder: 'e.g. 1k, 2k, 4k',
+								description: 'Per engine support (e.g. seedream 1k/1.5k/2k, gpt-image/nano-banana-pro 1k/2k/4k). Leave empty for the default.',
+							},
+						],
+					},
+				],
 			},
 			{
 				displayName: 'Image URL',
@@ -218,7 +266,8 @@ export class Reelfinery implements INodeType {
 				name: 'firstFrame',
 				type: 'string',
 				default: '',
-				description: 'Public URL of the first-frame image (required for image-to-video)',
+				required: true,
+				description: 'Public URL of the first-frame image, e.g. an output of the Image resource or the Reelfinery upload API',
 				displayOptions: { show: { operation: ['generate_video'], mode: ['i2v'] } },
 			},
 			{
@@ -226,39 +275,55 @@ export class Reelfinery implements INodeType {
 				name: 'tier',
 				type: 'options',
 				default: 'standard',
-				description: 'Price = delivered seconds × tier rate. Quote first with the Estimate Cost operation.',
+				description: 'Price = delivered seconds × tier rate ($0.01 = 1 credit). Rates cr/s: draft 9 (cheapest, 5-20s) · grok 15 · veo-lite 15 (audio) · kling-flash 29 · standard 30 (Wan 3.0, audio) · flash 39 · veo 45 (audio) · pro 47 (Kling V4) · flux3 51 (audio) · ultra 108 (Seedance 2.5, audio) · veo-pro 120 · hailuo 84 · hailuo-pro 147. Billed on delivered seconds only; quote first with the Estimate Cost operation.',
 				options: [
-					{ name: 'Draft (9cr/s, Cheapest)', value: 'draft' },
-					{ name: 'Flash (39cr/s)', value: 'flash' },
-					{ name: 'FLUX 3 (51cr/s, Audio)', value: 'flux3' },
-					{ name: 'Grok (15cr/s)', value: 'grok' },
-					{ name: 'Hailuo (84cr/s)', value: 'hailuo' },
-					{ name: 'Hailuo Pro (147cr/s)', value: 'hailuo-pro' },
-					{ name: 'Kling Flash (29cr/s)', value: 'kling-flash' },
-					{ name: 'Pro (47cr/s, Kling V4)', value: 'pro' },
-					{ name: 'Standard (30cr/s, with Audio)', value: 'standard' },
-					{ name: 'Ultra (108cr/s, Seedance 2.5)', value: 'ultra' },
-					{ name: 'Veo (45cr/s, Audio)', value: 'veo' },
-					{ name: 'Veo Lite (15cr/s, Audio)', value: 'veo-lite' },
-					{ name: 'Veo Pro (120cr/s)', value: 'veo-pro' },
+					{ name: 'Draft', value: 'draft' },
+					{ name: 'Flash', value: 'flash' },
+					{ name: 'FLUX 3', value: 'flux3' },
+					{ name: 'Grok', value: 'grok' },
+					{ name: 'Hailuo', value: 'hailuo' },
+					{ name: 'Hailuo Pro', value: 'hailuo-pro' },
+					{ name: 'Kling Flash', value: 'kling-flash' },
+					{ name: 'Pro', value: 'pro' },
+					{ name: 'Standard', value: 'standard' },
+					{ name: 'Ultra', value: 'ultra' },
+					{ name: 'Veo', value: 'veo' },
+					{ name: 'Veo Lite', value: 'veo-lite' },
+					{ name: 'Veo Pro', value: 'veo-pro' },
 				],
 				displayOptions: { show: { operation: ['generate_video'] } },
 			},
 			{
-				displayName: 'Duration (Seconds)',
-				name: 'duration',
-				type: 'number',
-				default: 5,
-				description: 'Supported durations vary by tier; unsupported values auto-snap. Billed on delivered seconds only.',
+				displayName: 'Additional Fields',
+				name: 'additionalFields',
+				type: 'fixedCollection',
+				default: {},
+				typeOptions: { multipleValues: false },
+				description: 'Optional duration and aspect settings',
 				displayOptions: { show: { operation: ['generate_video'] } },
-			},
-			{
-				displayName: 'Aspect Ratio',
-				name: 'videoAspect',
-				type: 'string',
-				default: '16:9',
-				placeholder: '16:9',
-				displayOptions: { show: { operation: ['generate_video'] } },
+				options: [
+					{
+						name: 'settings',
+						displayName: 'Settings',
+						values: [
+							{
+								displayName: 'Duration (Seconds)',
+								name: 'duration',
+								type: 'number',
+								default: 5,
+								description: 'Supported durations vary by tier (e.g. standard 2-30s, draft 5-20s); unsupported values auto-snap. Billed on delivered seconds only.',
+							},
+							{
+								displayName: 'Aspect Ratio',
+								name: 'aspect',
+								type: 'string',
+								default: '16:9',
+								placeholder: '16:9',
+								description: 'E.g. 16:9, 9:16, 1:1. Unsupported values auto-snap to the nearest supported one.',
+							},
+						],
+					},
+				],
 			},
 			{
 				displayName: 'Native Audio',
@@ -306,20 +371,54 @@ export class Reelfinery implements INodeType {
 				displayOptions: { show: { operation: ['generate_speech_turbo', 'generate_speech'] } },
 			},
 			{
-				displayName: 'Voice Attributes',
-				name: 'attributes',
-				type: 'string',
-				default: '',
-				description: 'Optional whitelist string, e.g. "female, low pitch, british accent". Leave empty for the default voice.',
+				displayName: 'Additional Fields',
+				name: 'additionalFields',
+				type: 'fixedCollection',
+				default: {},
+				typeOptions: { multipleValues: false },
+				description: 'Optional voice settings',
 				displayOptions: { show: { operation: ['generate_speech_turbo'] } },
+				options: [
+					{
+						name: 'settings',
+						displayName: 'Settings',
+						values: [
+							{
+								displayName: 'Voice Attributes',
+								name: 'attributes',
+								type: 'string',
+								default: '',
+								placeholder: 'e.g. female, low pitch, british accent',
+								description: 'Optional whitelist attribute string. Leave empty for the default voice.',
+							},
+						],
+					},
+				],
 			},
 			{
-				displayName: 'Voice ID',
-				name: 'voice',
-				type: 'string',
-				default: '',
-				description: 'Optional voice ID from List Voices. Leave empty for the default voice.',
+				displayName: 'Additional Fields',
+				name: 'additionalFields',
+				type: 'fixedCollection',
+				default: {},
+				typeOptions: { multipleValues: false },
+				description: 'Optional voice settings',
 				displayOptions: { show: { operation: ['generate_speech'] } },
+				options: [
+					{
+						name: 'settings',
+						displayName: 'Settings',
+						values: [
+							{
+								displayName: 'Voice ID',
+								name: 'voice',
+								type: 'string',
+								default: '',
+								placeholder: 'e.g. 21m00Tcm4TlvDq8ikWAM',
+								description: 'Optional voice ID from the List Voices operation. Leave empty for the default voice.',
+							},
+						],
+					},
+				],
 			},
 			{
 				displayName: 'Music Prompt',
@@ -332,16 +431,33 @@ export class Reelfinery implements INodeType {
 				displayOptions: { show: { operation: ['generate_music', 'generate_song', 'generate_sfx'] } },
 			},
 			{
-				displayName: 'Engine',
-				name: 'musicEngine',
-				type: 'options',
-				default: 'bgm',
-				options: [
-					{ name: 'BGM (15cr Flat, Cheapest)', value: 'bgm' },
-					{ name: 'Lyria Pro (25cr Flat)', value: 'lyria-pro' },
-					{ name: 'ElevenLabs (230cr/min)', value: 'elevenlabs' },
-				],
+				displayName: 'Additional Fields',
+				name: 'additionalFields',
+				type: 'fixedCollection',
+				default: {},
+				typeOptions: { multipleValues: false },
+				description: 'Optional music engine settings',
 				displayOptions: { show: { operation: ['generate_music'] } },
+				options: [
+					{
+						name: 'settings',
+						displayName: 'Settings',
+						values: [
+							{
+								displayName: 'Engine',
+								name: 'engine',
+								type: 'options',
+								default: 'bgm',
+								description: 'BGM is the cheapest (15cr flat). Lyria Pro 25cr flat. ElevenLabs bills per minute (230cr/min). $0.01 = 1 credit.',
+								options: [
+									{ name: 'BGM', value: 'bgm' },
+									{ name: 'Lyria Pro', value: 'lyria-pro' },
+									{ name: 'ElevenLabs', value: 'elevenlabs' },
+								],
+							},
+						],
+					},
+				],
 			},
 
 			// ---------------------------------------------------------------- ACCOUNT
@@ -391,24 +507,32 @@ export class Reelfinery implements INodeType {
 			try {
 				if (resource === 'image') {
 					if (operation === 'generate_image') {
+						const additional = this.getNodeParameter('additionalFields', i, {}) as IDataObject;
+						const settings = (additional.settings as IDataObject) || {};
 						args = {
 							prompt: this.getNodeParameter('prompt', i) as string,
-							model: this.getNodeParameter('model', i) as string,
-							aspect: this.getNodeParameter('aspect', i) as string,
-							resolution: this.getNodeParameter('resolution', i) as string,
+							model: (settings.model as string) || 'nano-banana-2.1',
+							aspect: (settings.aspect as string) || '1:1',
+							resolution: (settings.resolution as string) || '1k',
 						};
 					} else if (operation === 'edit_image') {
+						const additional = this.getNodeParameter('additionalFields', i, {}) as IDataObject;
+						const settings = (additional.settings as IDataObject) || {};
 						args = {
 							image: this.getNodeParameter('image', i) as string,
 							prompt: this.getNodeParameter('instruction', i) as string,
-							aspect: this.getNodeParameter('aspect', i) as string,
 						};
+						if (settings.aspect) args.aspect = settings.aspect;
+						if (settings.resolution) args.resolution = settings.resolution;
 					} else if (operation === 'product_photoshoot') {
+						const additional = this.getNodeParameter('additionalFields', i, {}) as IDataObject;
+						const settings = (additional.settings as IDataObject) || {};
 						args = {
 							images: (this.getNodeParameter('images', i) as string).split(',').map((s) => s.trim()).filter(Boolean),
 							prompt: this.getNodeParameter('scenePrompt', i) as string,
-							aspect: this.getNodeParameter('aspect', i) as string,
 						};
+						if (settings.aspect) args.aspect = settings.aspect;
+						if (settings.resolution) args.resolution = settings.resolution;
 					} else if (operation === 'html_to_image') {
 						args = { html: this.getNodeParameter('html', i) as string };
 					} else {
@@ -416,13 +540,15 @@ export class Reelfinery implements INodeType {
 					}
 				} else if (resource === 'video') {
 					if (operation === 'generate_video') {
+						const additional = this.getNodeParameter('additionalFields', i, {}) as IDataObject;
+						const settings = (additional.settings as IDataObject) || {};
 						const mode = this.getNodeParameter('mode', i) as string;
 						args = {
 							prompt: this.getNodeParameter('videoPrompt', i) as string,
 							mode,
 							tier: this.getNodeParameter('tier', i) as string,
-							duration: this.getNodeParameter('duration', i) as number,
-							aspect: this.getNodeParameter('videoAspect', i) as string,
+							duration: (settings.duration as number) ?? 5,
+							aspect: (settings.aspect as string) || '16:9',
 						};
 						if (mode === 'i2v') args.image = this.getNodeParameter('firstFrame', i) as string;
 						const tier = args.tier as string;
@@ -437,16 +563,22 @@ export class Reelfinery implements INodeType {
 				} else if (resource === 'audio') {
 					if (operation === 'generate_speech_turbo') {
 						args = { text: this.getNodeParameter('text', i) as string };
-						const attributes = this.getNodeParameter('attributes', i) as string;
+						const additional = this.getNodeParameter('additionalFields', i, {}) as IDataObject;
+						const settings = (additional.settings as IDataObject) || {};
+						const attributes = (settings.attributes as string) || '';
 						if (attributes) args.attributes = attributes;
 					} else if (operation === 'generate_speech') {
 						args = { text: this.getNodeParameter('text', i) as string };
-						const voice = this.getNodeParameter('voice', i) as string;
+						const additional = this.getNodeParameter('additionalFields', i, {}) as IDataObject;
+						const settings = (additional.settings as IDataObject) || {};
+						const voice = (settings.voice as string) || '';
 						if (voice) args.voice = voice;
 					} else if (operation === 'generate_music') {
+						const additional = this.getNodeParameter('additionalFields', i, {}) as IDataObject;
+						const settings = (additional.settings as IDataObject) || {};
 						args = {
 							prompt: this.getNodeParameter('musicPrompt', i) as string,
-							engine: this.getNodeParameter('musicEngine', i) as string,
+							engine: (settings.engine as string) || 'bgm',
 						};
 					} else if (operation === 'generate_song' || operation === 'generate_sfx') {
 						args = { prompt: this.getNodeParameter('musicPrompt', i) as string };
