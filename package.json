@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-reelfinery",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Generate AI video, images, voiceovers, music and 3D from n8n with one Reelfinery account. Only successful generations are charged.",
   "license": "MIT",
   "homepage": "https://reelfinery.com",

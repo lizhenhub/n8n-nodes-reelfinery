@@ -31,6 +31,8 @@ Every operation calls the public v1 REST API (`POST https://reelfinery.com/api/v
 
 Long video generations can take several minutes. Use **Estimate Cost** first to quote exact credits, and note that n8n workflows may need a longer timeout for flagship video tiers.
 
+Estimate Cost uses typed fields — pick the tool, then only the fields that set its price appear (Tier and Duration for video, Model for images, Script Text for voice, Engine for music/edit). Optional settings live under **Additional Fields**. The quote is free and generates nothing.
+
 ## Example: generate a video
 
 **Resource:** Video · **Operation:** Generate
@@ -42,6 +44,9 @@ Long video generations can take several minutes. Use **Estimate Cost** first to 
 | Tier | `Standard` (30cr/s, native audio) |
 | Additional Fields → Duration (Seconds) | `5` |
 | Additional Fields → Aspect Ratio | `16:9` |
+| Additional Fields → Native Audio | `true` (only shown on tiers that support it) |
+
+**Image → Edit** requires **Image URL** and **Edit Instruction** — the instruction is the edit prompt, so it cannot be left empty.
 
 The node calls `POST /api/v1/call` with `{ "tool": "generate_video", "args": { "prompt": "...", "mode": "t2v", "tier": "standard", "duration": 5, "aspect": "16:9" } }` and returns one item per input:
 

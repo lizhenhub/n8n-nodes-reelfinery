@@ -1,5 +1,5 @@
 import type { IExecuteFunctions, INodeExecutionData, INodeType, INodeTypeDescription, IDataObject, JsonObject } from 'n8n-workflow';
-import { NodeConnectionTypes, NodeApiError, NodeOperationError } from 'n8n-workflow';
+import { NodeConnectionTypes, NodeApiError } from 'n8n-workflow';
 
 const BASE = 'https://reelfinery.com';
 
@@ -193,6 +193,7 @@ export class Reelfinery implements INodeType {
 				type: 'string',
 				typeOptions: { rows: 3 },
 				default: '',
+				required: true,
 				description: 'What to change, e.g. "remove the person" or "change background to a studio"',
 				displayOptions: { show: { operation: ['edit_image'] } },
 			},
@@ -321,17 +322,17 @@ export class Reelfinery implements INodeType {
 								placeholder: '16:9',
 								description: 'E.g. 16:9, 9:16, 1:1. Unsupported values auto-snap to the nearest supported one.',
 							},
+							{
+								displayName: 'Native Audio',
+								name: 'nativeAudio',
+								type: 'boolean',
+								default: true,
+								description: 'Whether to include native ambient audio. Only standard, veo family, ultra and flux3 support it; ignored on other tiers.',
+								displayOptions: { show: { '/tier': ['standard', 'veo-lite', 'veo', 'ultra', 'veo-pro', 'flux3'] } },
+							},
 						],
 					},
 				],
-			},
-			{
-				displayName: 'Native Audio',
-				name: 'nativeAudio',
-				type: 'boolean',
-				default: true,
-				description: 'Whether to include native ambient audio. Only standard, veo family, ultra and flux3 support it.',
-				displayOptions: { show: { operation: ['generate_video'], tier: ['standard', 'veo-lite', 'veo', 'ultra', 'veo-pro', 'flux3'] } },
 			},
 			{
 				displayName: 'Motion Prompt',
@@ -483,13 +484,156 @@ export class Reelfinery implements INodeType {
 				displayOptions: { show: { operation: ['estimate_generation'] } },
 			},
 			{
-				displayName: 'Args (JSON)',
-				name: 'argsJson',
+				displayName: 'Tier',
+				name: 'quoteTier',
+				type: 'options',
+				default: 'standard',
+				description: 'Delivery tier that sets the per-second rate (video) or clone quality',
+				options: [
+					{ name: 'Draft', value: 'draft' },
+					{ name: 'Flash', value: 'flash' },
+					{ name: 'FLUX 3', value: 'flux3' },
+					{ name: 'Grok', value: 'grok' },
+					{ name: 'Hailuo', value: 'hailuo' },
+					{ name: 'Hailuo Pro', value: 'hailuo-pro' },
+					{ name: 'Kling Flash', value: 'kling-flash' },
+					{ name: 'Pro', value: 'pro' },
+					{ name: 'Standard', value: 'standard' },
+					{ name: 'Ultra', value: 'ultra' },
+					{ name: 'Veo', value: 'veo' },
+					{ name: 'Veo Lite', value: 'veo-lite' },
+					{ name: 'Veo Pro', value: 'veo-pro' },
+				],
+				displayOptions: { show: { operation: ['estimate_generation'], quoteTool: ['generate_video', 'clone_voice'] } },
+			},
+			{
+				displayName: 'Duration (Seconds)',
+				name: 'quoteDuration',
+				type: 'number',
+				default: 5,
+				description: 'Length in seconds. Video/music/SFX are billed per delivered second.',
+				displayOptions: { show: { operation: ['estimate_generation'], quoteTool: ['generate_video', 'generate_music', 'generate_sfx', 'extend_video', 'dub_video', 'dub_video_hq', 'lipsync_video', 'lipsync_from_image', 'upscale_video', 'remove_video_background'] } },
+			},
+			{
+				displayName: 'Model',
+				name: 'quoteModel',
+				type: 'options',
+				default: 'nano-banana-2.1',
+				description: 'Image model. Each has a fixed per-image price.',
+				options: [
+					{ name: 'FLUX 3', value: 'flux3' },
+					{ name: 'GPT Image 2.6', value: 'gpt-image' },
+					{ name: 'Grok', value: 'grok' },
+					{ name: 'Kling Image V4', value: 'kling-image' },
+					{ name: 'Kling Multi-View', value: 'kling-multiview' },
+					{ name: 'Nano Banana 2.1', value: 'nano-banana-2.1' },
+					{ name: 'Nano Banana 3', value: 'nano-banana-3' },
+					{ name: 'Nano Banana Pro', value: 'nano-banana-pro' },
+					{ name: 'Recraft', value: 'recraft' },
+					{ name: 'Seedream 5.5', value: 'seedream' },
+				],
+				displayOptions: { show: { operation: ['estimate_generation'], quoteTool: ['generate_image'] } },
+			},
+			{
+				displayName: 'Engine',
+				name: 'quoteEngine',
+				type: 'options',
+				default: 'bgm',
+				description: 'Engine tier that changes the flat or per-minute price',
+				options: [
+					{ name: 'BGM (Cheapest)', value: 'bgm' },
+					{ name: 'ElevenLabs Music', value: 'elevenlabs' },
+					{ name: 'GPT Image (Image Edit)', value: 'gptimage' },
+					{ name: 'Kontext (Image Edit)', value: 'kontext' },
+					{ name: 'Lyria', value: 'lyria' },
+					{ name: 'Lyria Pro', value: 'lyria-pro' },
+					{ name: 'Mureka', value: 'mureka' },
+					{ name: 'Nano Banana 3 (Image Edit)', value: 'nb3' },
+					{ name: 'Nano Banana Pro (Image Edit)', value: 'nbpro' },
+					{ name: 'Seedream (Image Edit)', value: 'seedream' },
+				],
+				displayOptions: { show: { operation: ['estimate_generation'], quoteTool: ['generate_music', 'generate_song', 'edit_image'] } },
+			},
+			{
+				displayName: 'Script Text',
+				name: 'quoteText',
 				type: 'string',
-				typeOptions: { rows: 4 },
-				default: '{}',
-				description: 'JSON object of arguments for the tool being quoted, e.g. {"duration":5,"tier":"standard"}',
+				typeOptions: { rows: 3 },
+				default: '',
+				description: 'Script to speak. Voice is billed per 1,000 characters; paste the real text for an exact quote.',
+				displayOptions: { show: { operation: ['estimate_generation'], quoteTool: ['generate_speech', 'generate_speech_turbo', 'preview_voice'] } },
+			},
+			{
+				displayName: 'Additional Fields',
+				name: 'quoteAdditionalFields',
+				type: 'fixedCollection',
+				default: {},
+				typeOptions: { multipleValues: false },
+				description: 'Optional settings that refine the quote',
 				displayOptions: { show: { operation: ['estimate_generation'] } },
+				options: [
+					{
+						name: 'settings',
+						displayName: 'Settings',
+						values: [
+							{
+								displayName: 'HQ Voice',
+								name: 'hq',
+								type: 'boolean',
+								default: false,
+								description: 'Whether to use the ElevenLabs v4 flat-rate voice (quote differs from per-character)',
+							},
+							{
+								displayName: 'Resolution',
+								name: 'resolution',
+								type: 'options',
+								default: '720p',
+								options: [
+									{ name: '480p (0.6×)', value: '480p' },
+									{ name: '720p (1×)', value: '720p' },
+									{ name: '1080p (1.8×)', value: '1080p' },
+									{ name: '4K (3.5×)', value: '4k' },
+								],
+								description: 'Resolution multiplier for video. Some tiers use a fixed resolution and ignore this.',
+							},
+							{
+								displayName: 'Scene Count',
+								name: 'sceneCount',
+								type: 'number',
+								default: 4,
+								description: 'Number of scenes for Create Video Job estimates',
+							},
+							{
+								displayName: 'Speech Provider',
+								name: 'provider',
+								type: 'options',
+								default: 'turbo',
+								options: [
+									{ name: 'Chatterbox', value: 'chatterbox' },
+									{ name: 'Gemini', value: 'gemini' },
+									{ name: 'Inworld', value: 'inworld' },
+									{ name: 'Inworld Max', value: 'inworldMax' },
+									{ name: 'MiniMax', value: 'minimax' },
+									{ name: 'Qwen3', value: 'qwen3' },
+									{ name: 'Qwen3 Flash', value: 'qwen3flash' },
+									{ name: 'Turbo (15cr/1k Chars)', value: 'turbo' },
+								],
+								description: 'Voice provider; each has its own per-1,000-character rate',
+							},
+							{
+								displayName: 'Video Job Stage',
+								name: 'stage',
+								type: 'options',
+								default: 'draft',
+								options: [
+									{ name: 'Draft (480p)', value: 'draft' },
+									{ name: 'Finish (720p)', value: 'finish' },
+								],
+								description: 'Stage for Create Video Job estimates',
+							},
+						],
+					},
+				],
 			},
 		],
 	};
@@ -553,7 +697,8 @@ export class Reelfinery implements INodeType {
 						if (mode === 'i2v') args.image = this.getNodeParameter('firstFrame', i) as string;
 						const tier = args.tier as string;
 						if (['standard', 'veo-lite', 'veo', 'ultra', 'veo-pro', 'flux3'].includes(tier)) {
-							args.nativeAudio = this.getNodeParameter('nativeAudio', i) as boolean;
+							// nativeAudio lives inside Additional Fields; default true keeps legacy behaviour
+							args.nativeAudio = (settings.nativeAudio as boolean) ?? true;
 						}
 					} else if (operation === 'create_video_job') {
 						args = { prompt: this.getNodeParameter('videoPrompt', i) as string };
@@ -586,17 +731,34 @@ export class Reelfinery implements INodeType {
 				} else if (resource === 'account') {
 					if (operation === 'estimate_generation') {
 						tool = 'estimate_generation';
-						const argsRaw = this.getNodeParameter('argsJson', i) as string;
-						let parsed: IDataObject;
-						try {
-							parsed = JSON.parse(argsRaw || '{}') as IDataObject;
-						} catch (error) {
-							throw new NodeOperationError(this.getNode(), 'Args (JSON) is not valid JSON', {
-								itemIndex: i,
-								description: String(error),
-							});
+						const quoteTool = this.getNodeParameter('quoteTool', i) as string;
+						const quoteAdditional = this.getNodeParameter('quoteAdditionalFields', i, {}) as IDataObject;
+						const qs = (quoteAdditional.settings as IDataObject) || {};
+						const qa: IDataObject = {};
+						// Only attach fields the selected tool actually bills on — mirrors estimateCredits().
+						if (quoteTool === 'generate_video' || quoteTool === 'clone_voice') {
+							qa.tier = this.getNodeParameter('quoteTier', i, 'standard') as string;
 						}
-						args = { action: this.getNodeParameter('quoteTool', i) as string, args: parsed };
+						if (['generate_video', 'generate_music', 'generate_sfx', 'extend_video', 'dub_video', 'dub_video_hq', 'lipsync_video', 'lipsync_from_image', 'upscale_video', 'remove_video_background'].includes(quoteTool)) {
+							qa.duration = this.getNodeParameter('quoteDuration', i, 5) as number;
+						}
+						if (quoteTool === 'generate_image') {
+							qa.model = this.getNodeParameter('quoteModel', i, 'nano-banana-2.1') as string;
+						}
+						if (quoteTool === 'generate_music' || quoteTool === 'generate_song' || quoteTool === 'edit_image') {
+							qa.engine = this.getNodeParameter('quoteEngine', i, 'bgm') as string;
+						}
+						if (['generate_speech', 'generate_speech_turbo', 'preview_voice'].includes(quoteTool)) {
+							qa.text = this.getNodeParameter('quoteText', i, '') as string;
+						}
+						if (quoteTool === 'generate_video' && qs.resolution) qa.resolution = qs.resolution as string;
+						if (['generate_speech', 'generate_speech_turbo', 'preview_voice'].includes(quoteTool) && qs.provider) qa.provider = qs.provider as string;
+						if (quoteTool === 'generate_speech' && qs.hq) qa.hq = qs.hq as boolean;
+						if (quoteTool === 'create_video_job') {
+							qa.stage = (qs.stage as string) || 'draft';
+							qa.sceneCount = (qs.sceneCount as number) || 4;
+						}
+						args = { action: quoteTool, args: qa };
 					}
 				}
 
