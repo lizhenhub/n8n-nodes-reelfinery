@@ -7,6 +7,22 @@
   "nodes": [
     {
       "parameters": {
+        "content": "## Budget-Guard Video Factory\nGenerates one video per day — but only if your credit balance comfortably covers it. Otherwise the workflow stops safely and alerts you. Quote-first automation: never overdraw, never surprise charges.\n\n**Setup**\n1. Connect your Reelfinery credentials.\n2. Edit the prompt in **Generate Daily Video**.\n3. Optionally wire **Stop: Top Up Needed** to Slack / Email / Telegram.\n4. Test once, then activate.\n\n**Behaviour**: balance >= 300 → generate (standard tier, text-to-video). Below → the workflow throws with the balance in the message so your alert channel receives it.\n**Limits**: one video per day by design; raise the threshold in **Enough credits?** if you generate more.",
+        "width": 1000,
+        "height": 220,
+        "color": 4
+      },
+      "id": "bbbcd7a2-f637-4a28-b829-dbaeb331225f",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        -300
+      ]
+    },
+    {
+      "parameters": {
         "rule": {
           "interval": [
             {
@@ -22,7 +38,10 @@
       "name": "Every Morning 8:00",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [0, 0]
+      "position": [
+        0,
+        0
+      ]
     },
     {
       "parameters": {
@@ -33,7 +52,10 @@
       "name": "Check Credits",
       "type": "n8n-nodes-reelfinery.reelfinery",
       "typeVersion": 1,
-      "position": [220, 0]
+      "position": [
+        220,
+        0
+      ]
     },
     {
       "parameters": {
@@ -43,7 +65,10 @@
       "name": "Parse Balance",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [440, 0]
+      "position": [
+        440,
+        0
+      ]
     },
     {
       "parameters": {
@@ -73,7 +98,10 @@
       "name": "Enough credits? (>=300)",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
-      "position": [660, 0]
+      "position": [
+        660,
+        0
+      ]
     },
     {
       "parameters": {
@@ -93,7 +121,10 @@
       "name": "Generate Daily Video",
       "type": "n8n-nodes-reelfinery.reelfinery",
       "typeVersion": 1,
-      "position": [900, -80]
+      "position": [
+        900,
+        -80
+      ]
     },
     {
       "parameters": {
@@ -103,23 +134,62 @@
       "name": "Stop: Top Up Needed",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [900, 120]
+      "position": [
+        900,
+        120
+      ]
     }
   ],
   "connections": {
     "Every Morning 8:00": {
-      "main": [[{ "node": "Check Credits", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Check Credits",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Check Credits": {
-      "main": [[{ "node": "Parse Balance", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Parse Balance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Parse Balance": {
-      "main": [[{ "node": "Enough credits? (>=300)", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Enough credits? (>=300)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Enough credits? (>=300)": {
       "main": [
-        [{ "node": "Generate Daily Video", "type": "main", "index": 0 }],
-        [{ "node": "Stop: Top Up Needed", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Generate Daily Video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop: Top Up Needed",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },

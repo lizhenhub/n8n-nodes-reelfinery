@@ -7,6 +7,22 @@
   "nodes": [
     {
       "parameters": {
+        "content": "## Daily Product-Ad Video Factory\nTurns a list of product photos into short vertical ad videos, every morning, fully unattended.\n\n**Setup**\n1. Connect your Reelfinery credentials (create an API token at reelfinery.com).\n2. Open **Product List** and paste public image URLs + prompts — one item per video.\n3. Set your schedule in **Every Morning 9:00**.\n4. Test once, then activate.\n\n**How it works**: draft tier (lowest cost), 9:16, 5 s per video. Finished URLs are collected in **Summary**.\n**Limits**: rendering is async — failed jobs come back with `status: failed` and are never charged (quote-first pricing).",
+        "width": 1000,
+        "height": 220,
+        "color": 4
+      },
+      "id": "2451b7c5-837c-4be7-87a9-ba2176054eaf",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        -300
+      ]
+    },
+    {
+      "parameters": {
         "rule": {
           "interval": [
             {
@@ -22,7 +38,10 @@
       "name": "Every Morning 9:00",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [0, 0]
+      "position": [
+        0,
+        0
+      ]
     },
     {
       "parameters": {
@@ -32,7 +51,10 @@
       "name": "Product List",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [220, 0]
+      "position": [
+        220,
+        0
+      ]
     },
     {
       "parameters": {
@@ -53,7 +75,10 @@
       "name": "Reelfinery Video",
       "type": "n8n-nodes-reelfinery.reelfinery",
       "typeVersion": 1,
-      "position": [440, 0]
+      "position": [
+        440,
+        0
+      ]
     },
     {
       "parameters": {
@@ -63,18 +88,45 @@
       "name": "Summary",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [660, 0]
+      "position": [
+        660,
+        0
+      ]
     }
   ],
   "connections": {
     "Every Morning 9:00": {
-      "main": [[{ "node": "Product List", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Product List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Product List": {
-      "main": [[{ "node": "Reelfinery Video", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Reelfinery Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Reelfinery Video": {
-      "main": [[{ "node": "Summary", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {

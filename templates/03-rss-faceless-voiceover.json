@@ -7,6 +7,22 @@
   "nodes": [
     {
       "parameters": {
+        "content": "## RSS → Faceless Voiceover Engine\nWatches any RSS feed and turns new articles into clean narration scripts and turbo voiceover audio — ready for your video editor or a downstream video step.\n\n**Setup**\n1. Connect your Reelfinery credentials.\n2. Paste your feed URL into **Watch RSS Feed** (polls hourly).\n3. Tune the intro/outro style in **Build Script**.\n4. Test once, then activate.\n\n**Limits**: dedupes by link within one run; output is audio URLs — chain them into a video node or an upload step of your choice.",
+        "width": 1000,
+        "height": 220,
+        "color": 4
+      },
+      "id": "e5fad907-e64b-4cb5-aaa7-4cf217a734e3",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        -300
+      ]
+    },
+    {
+      "parameters": {
         "pollTimes": {
           "item": [
             {
@@ -21,7 +37,10 @@
       "name": "Watch RSS Feed",
       "type": "n8n-nodes-base.rssFeedReadTrigger",
       "typeVersion": 1,
-      "position": [0, 0]
+      "position": [
+        0,
+        0
+      ]
     },
     {
       "parameters": {
@@ -31,7 +50,10 @@
       "name": "Build Script",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [220, 0]
+      "position": [
+        220,
+        0
+      ]
     },
     {
       "parameters": {
@@ -48,7 +70,10 @@
       "name": "Turbo Voiceover",
       "type": "n8n-nodes-reelfinery.reelfinery",
       "typeVersion": 1,
-      "position": [440, 0]
+      "position": [
+        440,
+        0
+      ]
     },
     {
       "parameters": {
@@ -58,18 +83,45 @@
       "name": "Audio Output",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [660, 0]
+      "position": [
+        660,
+        0
+      ]
     }
   ],
   "connections": {
     "Watch RSS Feed": {
-      "main": [[{ "node": "Build Script", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Build Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Build Script": {
-      "main": [[{ "node": "Turbo Voiceover", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Turbo Voiceover",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Turbo Voiceover": {
-      "main": [[{ "node": "Audio Output", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Audio Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
