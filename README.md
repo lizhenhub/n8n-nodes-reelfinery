@@ -67,6 +67,19 @@ The node calls `POST /api/v1/call` with `{ "tool": "generate_video", "args": { "
 
 If a generation fails, nothing is charged and `error` is returned on the item instead.
 
+## Ready-made workflow templates
+
+Import-and-run automations built on this node live in
+[`templates/`](templates/) in this repository:
+
+| Template | What it automates |
+| --- | --- |
+| Daily Product-Ad Video | List of product photos → short 9:16 videos, every morning |
+| Budget-Guard Video Factory | Checks credit balance first; generates only when covered, stops safely otherwise |
+| RSS → Faceless Voiceover Engine | Any RSS feed → narration scripts → turbo voiceover audio |
+
+See [`templates/README.md`](templates/README.md) for setup notes.
+
 ## Development
 
 ```bash

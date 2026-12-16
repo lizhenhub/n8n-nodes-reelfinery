@@ -1,0 +1,129 @@
+{
+  "name": "Reelfinery: Budget-Guard Video Factory (never runs dry)",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "reelfinery-templates"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "b1000000-0000-4000-8000-000000000001",
+      "name": "Every Morning 8:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "resource": "account",
+        "operation": "get_credits_balance"
+      },
+      "id": "b1000000-0000-4000-8000-000000000002",
+      "name": "Check Credits",
+      "type": "n8n-nodes-reelfinery.reelfinery",
+      "typeVersion": 1,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse the numeric balance from Reelfinery's balance report.\n// Quote-first philosophy: the automation only generates when the\n// balance comfortably covers today's jobs, otherwise it stops safely.\nconst text = $json.text || '';\nconst m = text.match(/Balance:\\s*(\\d+)/);\nconst balance = m ? Number(m[1]) : 0;\nreturn [{ json: { balance } }];"
+      },
+      "id": "b1000000-0000-4000-8000-000000000003",
+      "name": "Parse Balance",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "balance-gte-min",
+              "leftValue": "={{ $json.balance }}",
+              "rightValue": 300,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b1000000-0000-4000-8000-000000000004",
+      "name": "Enough credits? (>=300)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [660, 0]
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "generate_video",
+        "videoPrompt": "B-roll montage of modern city life at golden hour: commuters, coffee shops, city skyline, warm cinematic color grade, smooth camera glide.",
+        "mode": "t2v",
+        "tier": "standard",
+        "additionalFields": {
+          "settings": {
+            "duration": 5,
+            "aspect": "9:16"
+          }
+        }
+      },
+      "id": "b1000000-0000-4000-8000-000000000005",
+      "name": "Generate Daily Video",
+      "type": "n8n-nodes-reelfinery.reelfinery",
+      "typeVersion": 1,
+      "position": [900, -80]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Not enough credits: stop here and alert.\n// Wire this output to Slack / Email / Telegram to remind yourself\n// to top up at https://reelfinery.com/pricing/ (credits never expire).\nconst balance = $json.balance;\nthrow new Error(`Reelfinery balance too low (${balance} credits < 300). Top up at https://reelfinery.com/pricing/ to resume automated generation.`);"
+      },
+      "id": "b1000000-0000-4000-8000-000000000006",
+      "name": "Stop: Top Up Needed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 120]
+    }
+  ],
+  "connections": {
+    "Every Morning 8:00": {
+      "main": [[{ "node": "Check Credits", "type": "main", "index": 0 }]]
+    },
+    "Check Credits": {
+      "main": [[{ "node": "Parse Balance", "type": "main", "index": 0 }]]
+    },
+    "Parse Balance": {
+      "main": [[{ "node": "Enough credits? (>=300)", "type": "main", "index": 0 }]]
+    },
+    "Enough credits? (>=300)": {
+      "main": [
+        [{ "node": "Generate Daily Video", "type": "main", "index": 0 }],
+        [{ "node": "Stop: Top Up Needed", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

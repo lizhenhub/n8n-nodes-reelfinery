@@ -1,0 +1,78 @@
+{
+  "name": "Reelfinery: RSS -> Faceless Channel Voiceover Engine",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "reelfinery-templates"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "options": {},
+        "url": "https://example.com/feed.xml"
+      },
+      "id": "c1000000-0000-4000-8000-000000000001",
+      "name": "Watch RSS Feed",
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build a clean voiceover script from each new article.\n// Tune the intro/outro to your channel style.\nconst seen = new Set();\nconst out = [];\nfor (const item of items) {\n  const j = item.json || {};\n  const key = j.link || j.title;\n  if (!key || seen.has(key)) continue;\n  seen.add(key);\n  const script = `${j.title || 'Latest update'}. ${j.contentSnippet || j.content || ''}`.replace(/\\s+/g, ' ').slice(0, 900);\n  out.push({ json: { script, source: j.link } });\n}\nreturn out;"
+      },
+      "id": "c1000000-0000-4000-8000-000000000002",
+      "name": "Build Script",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "generate_speech_turbo",
+        "text": "={{ $json.script }}",
+        "additionalFields": {
+          "settings": {
+            "attributes": ""
+          }
+        }
+      },
+      "id": "c1000000-0000-4000-8000-000000000003",
+      "name": "Turbo Voiceover",
+      "type": "n8n-nodes-reelfinery.reelfinery",
+      "typeVersion": 1,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Audio URLs ready for your editor, or feed them onward\n// (e.g. to a video node, S3 upload, or your YouTube workflow).\nconst out = items.map(i => ({\n  audioUrl: i.json.artifactUrl,\n  status: i.json.status,\n  source: i.json.source,\n}));\nreturn out.map(j => ({ json: j }));"
+      },
+      "id": "c1000000-0000-4000-8000-000000000004",
+      "name": "Audio Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [660, 0]
+    }
+  ],
+  "connections": {
+    "Watch RSS Feed": {
+      "main": [[{ "node": "Build Script", "type": "main", "index": 0 }]]
+    },
+    "Build Script": {
+      "main": [[{ "node": "Turbo Voiceover", "type": "main", "index": 0 }]]
+    },
+    "Turbo Voiceover": {
+      "main": [[{ "node": "Audio Output", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

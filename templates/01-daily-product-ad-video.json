@@ -1,0 +1,83 @@
+{
+  "name": "Reelfinery: Daily Product-Ad Video (Image -> 9:16 Video)",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "reelfinery-templates"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Every Morning 9:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Add one item per product image. Paste PUBLIC image URLs\n// (product photos, Shopify CDN, Drive direct links...).\n// Reelfinery turns each into a short vertical video.\nreturn [\n  {\n    json: {\n      imageUrl: 'https://example.com/product-1.jpg',\n      prompt: 'Slow cinematic push-in on the product, soft studio lighting, subtle floating particles, premium e-commerce ad mood.'\n    }\n  },\n  {\n    json: {\n      imageUrl: 'https://example.com/product-2.jpg',\n      prompt: 'Gentle orbit around the product, warm gradient background, glossy highlights, upbeat product-launch mood.'\n    }\n  }\n];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Product List",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "generate_video",
+        "videoPrompt": "={{ $json.prompt }}",
+        "mode": "i2v",
+        "firstFrame": "={{ $json.imageUrl }}",
+        "tier": "draft",
+        "additionalFields": {
+          "settings": {
+            "duration": 5,
+            "aspect": "9:16"
+          }
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Reelfinery Video",
+      "type": "n8n-nodes-reelfinery.reelfinery",
+      "typeVersion": 1,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Collect the finished video URLs into one summary item.\nconst out = items.map(i => ({\n  videoUrl: i.json.artifactUrl,\n  status: i.json.status,\n  jobId: i.json.jobId,\n}));\nreturn out.map(j => ({ json: j }));"
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [660, 0]
+    }
+  ],
+  "connections": {
+    "Every Morning 9:00": {
+      "main": [[{ "node": "Product List", "type": "main", "index": 0 }]]
+    },
+    "Product List": {
+      "main": [[{ "node": "Reelfinery Video", "type": "main", "index": 0 }]]
+    },
+    "Reelfinery Video": {
+      "main": [[{ "node": "Summary", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
