@@ -7,9 +7,9 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Budget-Guard Video Factory\nGenerates one video per day — but only if your credit balance comfortably covers it. Otherwise the workflow stops safely and alerts you. Quote-first automation: never overdraw, never surprise charges.\n\n**Setup**\n1. Connect your Reelfinery credentials.\n2. Edit the prompt in **Generate Daily Video**.\n3. Optionally wire **Stop: Top Up Needed** to Slack / Email / Telegram.\n4. Test once, then activate.\n\n**Behaviour**: balance >= 300 → generate (standard tier, text-to-video). Below → the workflow throws with the balance in the message so your alert channel receives it.\n**Limits**: one video per day by design; raise the threshold in **Enough credits?** if you generate more.",
-        "width": 1000,
-        "height": 220,
+        "content": "### How it works\nThis workflow generates one video per day, but only when your Reelfinery credit balance can comfortably cover it. A daily schedule trigger checks the balance through the Reelfinery account API, a Code node parses the number, and an IF node compares it with a 300-credit threshold. If the balance passes, the Reelfinery node renders the configured text-to-video prompt at the standard tier. If it fails, the workflow stops on a separate branch and throws an error that includes the current balance, so your alert channel receives a clear top-up reminder instead of a silent failure.\n\n### Setup\n1. Create an API token at reelfinery.com and connect it to the Reelfinery credential in n8n.\n2. Edit the prompt in Generate Daily Video to the video you want each morning.\n3. Adjust the threshold in Enough credits? if you render more than one video per day.\n4. Wire Stop: Top Up Needed to Slack, email, or Telegram so the top-up alert actually reaches you.\n5. Run once manually, confirm the branch you expect, then activate.\n\n### Customization\nChange the schedule in Every Morning 8:00. Switch tier, duration or aspect in Reelfinery Video. Credits never expire, so a higher threshold simply gives you a larger safety buffer.",
+        "width": 1248,
+        "height": 896,
         "color": 4
       },
       "id": "bbbcd7a2-f637-4a28-b829-dbaeb331225f",
@@ -17,8 +17,24 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -180,
-        -300
+        -80,
+        -1360
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1 · Balance guard, then render\nThe trigger checks credits before anything is generated. A Code node parses the balance, an IF node applies the 300-credit threshold, and the two branches either render a video or stop with a top-up alert.",
+        "width": 1232,
+        "height": 640,
+        "color": 7
+      },
+      "id": "b2000000-0000-4000-8000-000000000001",
+      "name": "Sticky Note 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        -272
       ]
     },
     {

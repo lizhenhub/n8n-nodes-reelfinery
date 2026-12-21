@@ -7,9 +7,9 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Daily Product-Ad Video Factory\nTurns a list of product photos into short vertical ad videos, every morning, fully unattended.\n\n**Setup**\n1. Connect your Reelfinery credentials (create an API token at reelfinery.com).\n2. Open **Product List** and paste public image URLs + prompts — one item per video.\n3. Set your schedule in **Every Morning 9:00**.\n4. Test once, then activate.\n\n**How it works**: draft tier (lowest cost), 9:16, 5 s per video. Finished URLs are collected in **Summary**.\n**Limits**: rendering is async — failed jobs come back with `status: failed` and are never charged (quote-first pricing).",
-        "width": 1000,
-        "height": 220,
+        "content": "### How it works\nThis workflow turns a list of product photos into short vertical ad videos automatically, every morning. A schedule trigger starts the run; a Code node expands your product list into one item per image; the Reelfinery node renders each image into a 5-second 9:16 video at the draft tier; and a final Code node collects the finished URLs and job IDs into a compact summary. Rendering is asynchronous: failed jobs return status: failed and are never charged, because Reelfinery quotes before it charges.\n\n### Setup\n1. Create an API token at reelfinery.com and connect it to the Reelfinery credential in n8n.\n2. Open Product List and replace the two example entries with your own public image URLs and prompts - one item becomes one video.\n3. Set the hour and minute in Every Morning 9:00 to your preferred schedule.\n4. Run the workflow once manually, verify the video URLs in Summary, then activate it.\n\n### Customization\nUse the tier field in Reelfinery Video to switch between draft and standard quality. Change duration or aspect in additionalFields.settings to match your channel. Add more entries to Product List to render a larger batch in one run.",
+        "width": 1120,
+        "height": 896,
         "color": 4
       },
       "id": "2451b7c5-837c-4be7-87a9-ba2176054eaf",
@@ -17,8 +17,24 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -180,
-        -300
+        -176,
+        -1280
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1 · Schedule, render, collect\nThe trigger starts the daily run; a Code node builds one job per product image. Reelfinery renders each job to a vertical video, and a final Code node gathers the finished URLs and job IDs.",
+        "width": 992,
+        "height": 448,
+        "color": 7
+      },
+      "id": "a2000000-0000-4000-8000-000000000001",
+      "name": "Sticky Note 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        -192
       ]
     },
     {
