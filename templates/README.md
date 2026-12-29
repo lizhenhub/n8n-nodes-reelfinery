@@ -26,6 +26,15 @@ and generates turbo voiceover audio. **For**: faceless channels, podcast
 pipelines, news recap channels. Replace `https://example.com/feed.xml`
 with your feed.
 
+### 4. Product Feed Video Factory (`04-product-feed-video-factory.json`)
+The full production pipeline: reads a Google Sheets product list, checks the
+credit balance first and refuses to start a batch it cannot finish, renders
+one video per `todo` row, downloads each MP4, uploads it to Google Drive,
+writes status/job-id/Drive-link back to the sheet (rows flip `todo` → `done`
+or `failed`), and posts a Slack batch summary. **For**: e-commerce and
+marketing teams that want an end-to-end daily pipeline, not just a render
+step. Integrates Reelfinery + Google Sheets + Google Drive + Slack.
+
 ## Before you run
 
 1. Install the node: n8n → Settings → Community nodes → `n8n-nodes-reelfinery`.
@@ -76,6 +85,15 @@ template marketplace are still in development and details may change.
 - Nodes: RSS Feed Trigger, Reelfinery (speech), 6 total
 
 ### Submission checklist
+
+0. **Resubmission note (2026-12-29):** the first portal submission
+   ("Generate daily Reelfinery videos with credit-aware safeguards") came
+   back as *Implement changes* — reviewer feedback was that a
+   schedule-plus-one-node render is too basic. Submit template 4
+   (Product Feed Video Factory) as the replacement: it is a four-service
+   pipeline (Sheets → credit guard → render → Drive → Slack) with row
+   write-back and a failed-branch. Update the existing portal entry's
+   workflow JSON and title rather than creating a duplicate.
 
 1. Register at the Creator hub link above and follow its current
    requirements (account and review details are maintained by n8n).
