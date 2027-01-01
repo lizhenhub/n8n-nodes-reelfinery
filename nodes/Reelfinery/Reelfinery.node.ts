@@ -108,7 +108,7 @@ export class Reelfinery implements INodeType {
 								name: 'model',
 								type: 'options',
 								default: 'nano-banana-2.1',
-								description: 'Nano Banana 3 is the newest. Seedream 5.5 is the cheapest. Prices per image: nano-banana-3 15cr · nano-banana-2.1 12cr · seedream 7cr · recraft 14cr · flux3 9cr · gpt-image 16cr · kling-image 20cr · kling-multiview 25cr · grok 24cr · nano-banana-pro 42cr ($0.01 = 1 credit).',
+								description: 'Nano Banana 3 is the newest. Seedream 5.5 is the cheapest. Prices per image (1k baseline where supported; higher resolutions use the official ladder): nano-banana-3 15cr · nano-banana-2.1 12cr · seedream 7cr · recraft 14cr · flux3 9cr · gpt-image 16cr · kling-image 20cr (2k min) · kling-multiview 76cr (2k, 4-image set) · grok 18cr (1k) · nano-banana-pro 42cr ($0.01 = 1 credit).',
 								options: [
 									{ name: 'FLUX 3.1', value: 'flux3' },
 									{ name: 'GPT Image 2.6', value: 'gpt-image' },
@@ -453,7 +453,7 @@ export class Reelfinery implements INodeType {
 								name: 'engine',
 								type: 'options',
 								default: 'bgm',
-								description: 'BGM is the cheapest (15cr flat). Lyria Pro 25cr flat. ElevenLabs bills per minute (230cr/min). $0.01 = 1 credit.',
+								description: 'BGM is the cheapest (15cr flat). Lyria Pro 39cr per started minute. ElevenLabs bills per started minute (230cr/min). $0.01 = 1 credit.',
 								options: [
 									{ name: 'BGM', value: 'bgm' },
 									{ name: 'Lyria Pro', value: 'lyria-pro' },
@@ -518,7 +518,7 @@ export class Reelfinery implements INodeType {
 				type: 'number',
 				default: 5,
 				required: true,
-				description: 'Length in seconds. Video/music/SFX are billed per delivered second.',
+				description: 'Length in seconds. Video and SFX are billed per delivered second; music is billed per started minute.',
 				displayOptions: { show: { operation: ['estimate_generation'], quoteTool: ['generate_video', 'generate_music', 'generate_sfx', 'extend_video', 'dub_video', 'dub_video_hq', 'lipsync_video', 'lipsync_from_image', 'upscale_video', 'remove_video_background'] } },
 			},
 			{
@@ -591,7 +591,7 @@ export class Reelfinery implements INodeType {
 								name: 'hq',
 								type: 'boolean',
 								default: false,
-								description: 'Whether to use the ElevenLabs v4 flat-rate voice (quote differs from per-character)',
+								description: 'Whether to use the ElevenLabs v4 HQ voice (35 credits per 1,000 characters)',
 							},
 							{
 								displayName: 'Resolution',
@@ -599,12 +599,12 @@ export class Reelfinery implements INodeType {
 								type: 'options',
 								default: '720p',
 								options: [
-									{ name: '480p', value: '480p', description: '0.6× rate' },
+									{ name: '480p', value: '480p', description: '0.65× rate' },
 									{ name: '720p', value: '720p', description: '1× base rate' },
 									{ name: '1080p', value: '1080p', description: '1.8× rate' },
 									{ name: '4K', value: '4k', description: '3.5× rate' },
 								],
-								description: 'Resolution multiplier for video. Some tiers use a fixed resolution and ignore this.',
+								description: 'Resolution multiplier for video: 480p 0.65×, 720p 1×, 1080p 1.8×, 4K 3.5× (Seedance 2.6 ultra: 1080p 2.5×, 4K 4×). Some tiers use a fixed resolution and ignore this.',
 							},
 							{
 								displayName: 'Scene Count',
@@ -626,7 +626,7 @@ export class Reelfinery implements INodeType {
 									{ name: 'MiniMax', value: 'minimax' },
 									{ name: 'Qwen3', value: 'qwen3' },
 									{ name: 'Qwen3 Flash', value: 'qwen3flash' },
-									{ name: 'Turbo', value: 'turbo', description: '15 credits per 1,000 characters' },
+									{ name: 'Turbo', value: 'turbo', description: '18 credits per 1,000 characters' },
 								],
 								description: 'Voice provider; each has its own per-1,000-character rate',
 							},
